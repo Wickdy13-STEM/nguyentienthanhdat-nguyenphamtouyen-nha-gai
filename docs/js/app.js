@@ -1,10 +1,10 @@
-const token = new URLSearchParams(location.search).get('id') || '';
+const token = (new URLSearchParams(location.search).get('id') || '').trim().toLowerCase();
 const demo = new URLSearchParams(location.search).get('demo') === '1' || (!SETTINGS.apiUrl && !token);
 let CONFIG = {demo, valid:demo, name:demo?'Bạn+':'Quý khách', max:3, token:demo?'demo':token, rsvp:null};
 let valid = demo;
 let guestLoading = false;
 let guestError = '';
-const API_VERSION = 'wedding-v6-nha-gai';
+const API_VERSION = 'wedding-v7-nha-gai';
 class ApiError extends Error {}
 function endpoint(action) {
   if (!SETTINGS.apiUrl || !/^https:\/\/script\.google\.com\/macros\/s\/[^/]+\/exec$/.test(SETTINGS.apiUrl)) throw new ApiError('Chưa thiết lập đúng URL Apps Script /exec.');
@@ -15,8 +15,8 @@ function endpoint(action) {
   return url;
 }
 function checked(result) {
-  if (!result || !result.ok) throw new ApiError(result?.error || 'Máy chủ không trả kết quả hợp lệ.');
-  if (result.version !== API_VERSION) throw new ApiError('API không đúng bản nhà gái. Kiểm tra config.js và triển khai Code.gs nhà gái.');
+  if (!result || result.version !== API_VERSION) throw new ApiError('Sai API hoặc deployment cũ: cần triển khai Code.gs V3 nhà gái và cập nhật đúng URL /exec.');
+  if (!result.ok) throw new ApiError(result.error || 'Máy chủ không trả kết quả hợp lệ.');
   return result;
 }
 async function fetchJson(url, options={}) {
